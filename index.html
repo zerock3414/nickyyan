@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carta de Amor</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Special Elite', cursive;
+  text-align: center;
+  overflow-x: hidden;
+}
+
+/* FONDO */
+.background {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  overflow: hidden;
+}
+
+.background img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: blur(8px);
+  transform: scale(1.1);
+}
+
+/* CAPA ROSADA */
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255,182,193,0.4);
+  z-index: -1;
+}
+
+/* SOBRE */
+.valentines-day {
+  margin-top: 120px;
+  cursor: pointer;
+  animation: floatEnvelope 2s infinite;
+}
+
+@keyframes floatEnvelope {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.envelope {
+  width: 220px;
+  height: 130px;
+  background: #ff4d6d;
+  margin: auto;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+/* CORAZÓN */
+.heart {
+  width: 50px;
+  height: 50px;
+  background: red;
+  position: relative;
+  top: -25px;
+  margin: auto;
+  transform: rotate(45deg);
+  animation: beat 1s infinite;
+}
+
+@keyframes beat {
+  0%,100% { transform: rotate(45deg) scale(1); }
+  50% { transform: rotate(45deg) scale(1.2); }
+}
+
+.heart::before,
+.heart::after {
+  content: "";
+  width: 50px;
+  height: 50px;
+  background: red;
+  border-radius: 50%;
+  position: absolute;
+}
+
+.heart::before { top: -25px; }
+.heart::after { left: -25px; }
+
+/* CARTA */
+#card {
+  width: 90%;
+  max-width: 350px;
+  margin: auto;
+  margin-top: 20px;
+  background: rgba(255,255,255,0.95);
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  transform: scale(0.7) translateY(50px);
+  opacity: 0;
+  transition: 0.6s ease;
+}
+
+#card.open {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+
+p, h2 {
+  line-height: 1.5;
+}
+
+/* CORAZONES */
+.floating-heart {
+  position: absolute;
+  font-size: 20px;
+  animation: floatUp 4s linear forwards;
+}
+
+@keyframes floatUp {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-600px); opacity: 0; }
+}
+
+/* CURSOR */
+.cursor {
+  display: inline-block;
+  width: 8px;
+  background: black;
+  margin-left: 2px;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+.label {
+  margin-top: 10px;
+  font-size: 18px;
+}
+
+/* MARCA */
+.marca {
+  position: fixed;
+  bottom: 12px;
+  width: 100%;
+  text-align: center;
+  font-size: 11px;
+  color: rgba(255,255,255,0.35);
+  letter-spacing: 1.5px;
+  font-family: Arial, sans-serif;
+  opacity: 0;
+  transition: opacity 2s ease;
+}
+
+.marca.visible {
+  opacity: 1;
+}
+</style>
+</head>
+
+<body>
+
+<!-- FONDO -->
+<div class="background">
+  <img src="paginanegrojoel.jpg" alt="foto">
+</div>
+
+<div class="overlay"></div>
+
+<!-- SOBRE -->
+<div class="valentines-day" onclick="openCard()">
+  <div class="envelope"></div>
+  <div class="heart"></div>
+  <div class="label">PARA:<br>Rocío ❤️</div>
+</div>
+
+<!-- CARTA -->
+<div id="card">
+  <h2 id="title"></h2>
+  <p id="text"></p>
+  <p id="firma"></p>
+  <h2 id="final"></h2>
+  <span class="cursor"></span>
+</div>
+
+<!-- MARCA -->
+<div class="marca" id="marca">MirandaCorps2026</div>
+
+<!-- MÚSICA -->
+<iframe id="music" width="0" height="0" frameborder="0" allow="autoplay"></iframe>
+
+<script>
+let heartsInterval = null;
+let alreadyTyped = false;
+
+const content = [
+  { id: "title", text: "Querida Rocío\n\n" },
+  { id: "text", text:
+`Rocío, no sé si es mucho o poco lo que te estoy diciendo, pero te juro que desde que llegaste a mi vida te convertiste en lo más importante que tengo. Sos lo que más quise y lo que más quiero.
+
+Te juro que di todo por vos, y lo volvería a hacer sin dudar. Porque ahora sé bien lo que quiero: quiero estar con vos.
+
+Perdón por las mil peleas, perdón por las mil estupideces que hago. A veces siento que yo soy el problema, y eso me pesa mucho. Hay momentos en los que me odio a mí mismo y no sé ni cómo estoy actuando… pero aun así, estoy tratando de mejorar, por mí y por vos.
+
+Gracias por estar conmigo, por aguantarme incluso cuando soy un boludo. No siempre supe cómo ser fuerte, ni tuve a alguien que me enseñe… muchas veces me tocó arreglármelas solo. Pero con vos es distinto, porque me hacés sentir acompañado de verdad.
+
+Todo lo que tengo te lo doy, sin pensarlo. Porque vos sos importante para mí de una forma que no puedo explicar del todo.
+
+Este primer mes con vos me hizo muy feliz, más de lo que imaginás. Poco a poco me estás ayudando a estar mejor, incluso con mis miedos y mi ansiedad.
+
+Por eso, mi amor… gracias por este primer mes conmigo.
+
+Y ojalá te guste este regalo.
+
+Te amo.\n\n`
+  },
+  { id: "firma", text: "Con amor, Joel ❤️\n\n" },
+  { id: "final", text: "" }
+];
+
+function openCard() {
+  const card = document.getElementById("card");
+  const music = document.getElementById("music");
+
+  card.classList.toggle("open");
+
+  if (card.classList.contains("open")) {
+    music.src = "https://www.youtube.com/embed/0O6aX1cKZqM?autoplay=1";
+    startHearts();
+
+    if (!alreadyTyped) {
+      startTyping();
+      alreadyTyped = true;
+    }
+  } else {
+    music.src = "";
+    stopHearts();
+  }
+}
+
+function startHearts() {
+  if (heartsInterval) return;
+
+  heartsInterval = setInterval(() => {
+    const heart = document.createElement("div");
+    heart.className = "floating-heart";
+    heart.innerHTML = "💖";
+
+    heart.style.left = Math.random() * window.innerWidth + "px";
+    heart.style.bottom = "0px";
+
+    document.body.appendChild(heart);
+
+    setTimeout(() => heart.remove(), 4000);
+  }, 250);
+}
+
+function stopHearts() {
+  clearInterval(heartsInterval);
+  heartsInterval = null;
+}
+
+function startTyping() {
+  let sectionIndex = 0;
+  let charIndex = 0;
+
+  function type() {
+    if (sectionIndex >= content.length) {
+      document.getElementById("marca").classList.add("visible");
+      return;
+    }
+
+    const section = content[sectionIndex];
+    const element = document.getElementById(section.id);
+
+    if (charIndex < section.text.length) {
+      element.innerHTML += section.text.charAt(charIndex) === "\n"
+        ? "<br>"
+        : section.text.charAt(charIndex);
+
+      charIndex++;
+      setTimeout(type, 30);
+    } else {
+      sectionIndex++;
+      charIndex = 0;
+      setTimeout(type, 250);
+    }
+  }
+
+  content.forEach(sec => {
+    document.getElementById(sec.id).innerHTML = "";
+  });
+
+  type();
+}
+</script>
+
+</body>
+</html>
